@@ -409,7 +409,7 @@ async function processComment({ commentId, text, fromId, fromUsername, mediaId }
   const publicInstruction = praiseOnly
     ? "Es un aplauso o elogio. Da las gracias de forma breve y natural, sin vender ni ofrecer un DM."
     : commercialIntent
-      ? "Responde públicamente a la pregunta concreta con naturalidad y brevedad. Si procede, indica que amplías la información por privado; no prometas enviarla si no es posible."
+      ? "Responde públicamente a la pregunta concreta con naturalidad y brevedad. Si ayuda a avanzar, explica qué podrá aclarar en una valoración e invita a escribir por privado; no afirmes que ya se ha enviado un DM."
       : "Responde con criterio al comentario concreto, especialmente si es una crítica: explicación respetuosa y técnica, sin discutir, descalificar ni inventar datos. No ofrezcas un mensaje privado si no lo solicitan.";
   try {
     const publicReply = await generateReply({
@@ -426,7 +426,7 @@ async function processComment({ commentId, text, fromId, fromUsername, mediaId }
     if (commercialIntent && !praiseOnly) {
       try {
         const privateText = await generateReply({
-          text: "Esta persona solicitó información comercial en un comentario: " + text + ". Responde a su pregunta, explica brevemente la propuesta de valor ORIGEN™, ofrece precio orientativo SOLO cuando la zona y el tarifario estén identificados con certeza, y dirige al WhatsApp de la clínica https://wa.me/34633248646. Si falta contexto, no inventes tratamiento ni precio. No confirmes agenda.",
+          text: "Esta persona solicitó información en un comentario: " + text + ". Responde a la consulta concreta con tono cercano y convincente. Utiliza el contexto de la publicación para identificar el tratamiento; explica un beneficio relevante de la valoración y ofrece el precio orientativo SOLO cuando zona y tarifario estén identificados con certeza. Propón un único siguiente paso: clínica para pacientes, academia solo si pide formación, siguiendo las instrucciones vigentes. No introduzcas ORIGEN si la consulta trata de otro servicio. No inventes tratamiento, precio ni disponibilidad.",
           audience,
           channel: "dm",
           context: captionContext,

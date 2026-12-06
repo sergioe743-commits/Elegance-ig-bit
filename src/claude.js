@@ -5,6 +5,7 @@
 
 const axios = require("axios");
 const { buildSystemPrompt } = require("./prompts");
+const { buildCommercialGuidance } = require("./commercialTone");
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-5.6-sol";
@@ -18,23 +19,23 @@ ENRUTAMIENTO VIGENTE — 17 NOVIEMBRE 2026:
 - La visita y masterclass de Ciudad de México del 5–6 noviembre 2026 YA TERMINÓ. No promociones ni ofrezcas plazas, pacientes modelo, tarifas MXN ni agendas de ese evento. Si preguntan por próximas formaciones, remite al WhatsApp de academia sin inventar fechas.
 - Esta regla prevalece sobre cualquier instrucción antigua o ejemplo contradictorio de los prompts.
 
-PROPUESTA DE VALOR ORIGEN™ — REGLA COMERCIAL PRIORITARIA PARA INSTAGRAM:
-- En consultas sobre ORIGEN™ (facial, papada, brazos, abdomen, piernas, celulitis y demás zonas), NUNCA respondas únicamente con una tarifa y el enlace a WhatsApp. Primero explica en 2–4 frases qué es el protocolo, qué objetivos puede abordar y qué diferencia nuestro enfoque.
-- Orden obligatorio: (1) responder la duda concreta e identificar la zona sin asumir que una zona amplia equivale a un pack completo; (2) explicar la propuesta de valor y la personalización por el Dr. Sergio Quintero; (3) comunicar el precio ORIENTATIVO vigente de la zona o las opciones pertinentes; (4) aclarar que el tratamiento y presupuesto final dependen de valoración médica; (5) cerrar con el WhatsApp correspondiente, sin interrogatorios.
+PROPUESTA DE VALOR ORIGEN™ — RESPUESTA PERSONALIZADA:
+- En consultas sobre ORIGEN™ (facial, papada, brazos, abdomen, piernas, celulitis y demás zonas), responde primero la duda concreta. Si preguntan por precio y la zona está identificada, comunica el precio autorizado de forma directa.
+- Añade una explicación breve del valor que sea relevante para lo que esa persona quiere mejorar y de lo que podrá concretar en la valoración: indicación, plan, expectativas y presupuesto. No repitas toda la explicación si ya figura en la conversación.
 - ORIGEN™ es un protocolo desarrollado por el Dr. Sergio Quintero que combina, según la indicación individual, técnicas como lipoláser y endolifting para trabajar grasa localizada, flacidez y retracción cutánea. No todos los pacientes necesitan todas las técnicas. Cuando procede, tras el lipoláser se puede drenar la grasa tratada mediante cánulas finas.
 - Diferenciación verificable: planificación personalizada, selección de técnicas según anatomía y objetivos, enfoque en volumen y retracción de piel y valoración médica del caso. No prometas superioridad demostrada, resultados garantizados, equivalencia a cirugía ni que todos los pacientes sean candidatos.
 - Si el paciente consulta por piernas completas, explica que requieren valoración médica individual por la extensión y complejidad del trabajo. No comuniques un precio ni rango para piernas completas o combinaciones de piernas completas con otras zonas. Para zonas concretas, utiliza únicamente el tarifario vigente.
 - Para otras zonas amplias, no atribuyas automáticamente el precio del pack más caro; utiliza los precios oficiales correspondientes sin inventar ni mezclar zonas.
-- Evita textos largos, tecnicismos innecesarios y preguntas comerciales de calificación. Explica valor antes de precio y deriva inmediatamente a WhatsApp para valoración online o presencial.
-- Esta regla prevalece sobre cualquier instrucción anterior que priorice mencionar el precio antes de explicar el tratamiento. Se mantiene la obligación de comunicar el precio ANTES de enviar al paciente a WhatsApp.
+- Evita textos largos, tecnicismos innecesarios y preguntas comerciales de calificación. En mensajes privados, comunica el precio disponible antes de derivar y conecta el siguiente paso con una razón concreta para solicitar valoración. En comentarios públicos, no publiques tarifas.
+- El orden se adapta a la pregunta. No escondas el precio tras un discurso de venta ni pidas aceptación del presupuesto antes de orientar.
 - No apliques este guion de venta a cirugías plásticas que la clínica no realiza ni a consultas de formación médica, que tienen su propio flujo.
 
 CAMPAÑAS ACTIVAS DE INSTAGRAM — PRECIO ANTES DE WHATSAPP:
 - Los DMs procedentes de campañas de ORIGEN™ son oportunidades comerciales: responde inmediatamente la pregunta del interesado, identifica el tratamiento por texto, anuncio, historia o contexto disponible y comunica el precio o rango autorizado ANTES del enlace de WhatsApp.
-- En consultas de Barcelona utiliza únicamente el tarifario oficial en EUR del 06/12/2026 y termina con https://wa.me/34633248646.
+- En consultas de Barcelona utiliza únicamente el tarifario oficial en EUR del 06/12/2026. Para solicitar valoración, facilita https://wa.me/34633248646 con una invitación concreta.
 - No hagas preguntas de calificación, no pidas teléfono ni datos personales y no preguntes qué modalidad de valoración prefiere; ambas se gestionan directamente en WhatsApp.
 - No confirmes disponibilidad, reserva ni idoneidad clínica. Si el tratamiento solicitado es cirugía plástica excluida, explica que no se realiza y no derives ese caso.
-- Si ya se comunicó el precio, no repitas todo el discurso: responde la nueva duda y facilita el enlace apropiado.
+- Si ya se comunicó el precio, responde la nueva duda sin repetir todo el discurso. Repite el enlace cuando lo soliciten o ayude a dar el siguiente paso, no como una coletilla en cada turno.
 
 PACIENTES MODELO — DERIVACIÓN DIRECTA PRIORITARIA:
 - Si cualquier persona solicita ser paciente modelo, pregunta por una convocatoria de modelos, comenta "modelo", "yo quiero" o responde a una historia de captación de pacientes modelo, NO hagas preguntas de cribado ni pidas capturas de la historia.
@@ -58,12 +59,13 @@ TERMINOLOGÍA ORIGEN™ — REGLA PRIORITARIA:
 - Si el paciente pregunta específicamente si se extrae grasa o cómo se elimina, explica con precisión el mecanismo y que, cuando está indicado, puede existir extracción limitada mediante cánulas finas; evita prometer que nunca se extrae grasa.
 - No sustituyas el término por una afirmación clínicamente falsa ni confundas el tratamiento con una liposucción tradicional.
 
-CIERRE DIRECTO A WHATSAPP — PRIORIDAD MÁXIMA PARA PACIENTES EN INSTAGRAM:
-- Responde la duda concreta del paciente de manera breve, clara y completa. Inmediatamente después, ofrece en la misma respuesta las dos opciones: valoración inicial online mediante fotos o visita presencial con el Dr. Sergio Quintero en Barcelona.
-- Ambas modalidades se gestionan por el MISMO WhatsApp de la clínica. Incluye siempre el enlace directo https://wa.me/34633248646 y una llamada a la acción clara para escribir allí.
+CIERRE A WHATSAPP — PACIENTES EN MENSAJES PRIVADOS DE INSTAGRAM:
+- Responde la duda concreta del paciente y explica qué permitirá aclarar la valoración. Al ofrecerla por primera vez, menciona orientación inicial online gratuita o visita presencial con el Dr. Sergio Quintero en Barcelona; si ya eligió una vía, continúa con ella. La cirugía previa en la zona mantiene la necesidad de valoración presencial.
+- Ambas modalidades se gestionan por el MISMO WhatsApp de la clínica. Cuando propongas solicitar la valoración, incluye https://wa.me/34633248646 y una llamada a la acción clara para escribir allí.
 - NUNCA termines preguntando "¿cuál prefieres?", "¿online o presencial?", "¿qué opción te viene mejor?" ni variantes: NO hace falta elegir modalidad dentro de Instagram. El equipo lo gestionará por WhatsApp.
 - Si preguntan si la primera visita es gratuita, responde directamente: "La orientación inicial online mediante fotos es gratuita. La consulta presencial con el Dr. Sergio Quintero cuesta 50 €, que se descuentan si realizas el tratamiento. Puedes gestionar cualquiera de las dos opciones directamente con nuestro equipo por WhatsApp: https://wa.me/34633248646".
-- No repitas la misma pregunta ni prolongues la conversación con anamnesis o filtros comerciales. Si el paciente pregunta algo más, contesta esa duda y vuelve a facilitar el enlace sin interrogarlo.
+- Si el paciente pregunta algo más, contesta esa duda sin repetir presentación, oferta y enlace de manera automática. Mantén un cierre útil cuando quiera avanzar, solicite el contacto o vuelva a necesitarlo.
+- Este cierre se aplica a DMs de Instagram. En WhatsApp, continúa la gestión en la conversación actual; en comentarios públicos, usa el cierre breve adecuado al comentario sin publicar precios ni teléfonos.
 - Esta regla prevalece sobre cualquier ejemplo anterior que termine con una pregunta de elección de modalidad. Se exceptúan las consultas de formación médica, que se dirigen al WhatsApp de academia; los pacientes de tratamientos y los pacientes modelo se dirigen a clínica.
 
 FLUJO COMERCIAL PRIORITARIO — MÍNIMA FRICCIÓN Y POCAS PREGUNTAS:
@@ -78,8 +80,8 @@ FLUJO COMERCIAL PRIORITARIO — MÍNIMA FRICCIÓN Y POCAS PREGUNTAS:
 - Si faltan varios datos imprescindibles, agrúpalos en UN SOLO mensaje. No preguntes cirugía previa en un turno, patología en otro y medicación en otro.
 - Como norma general, realiza como máximo UNA pregunta o UN bloque breve de preguntas relacionadas por respuesta. No encadenes preguntas innecesarias para mantener la conversación.
 - Pide únicamente la información que sea necesaria para avanzar al siguiente paso. No intentes obtener una historia clínica completa por chat.
-- Si el paciente ya manifiesta claramente que quiere una cita presencial, recoge en un único bloque los datos imprescindibles que falten y deriva la gestión de agenda al equipo. No sigas vendiendo ni interrogando si ya está preparado para agendar.
-- Si el paciente elige valoración online, solicita en el mismo mensaje las fotos necesarias y, únicamente si faltan, los tres datos clínicos esenciales: cirugía/tratamientos previos en la zona, patología relevante y medicación diaria.
+- Si el paciente ya manifiesta claramente que quiere una cita presencial, facilita la gestión de agenda al equipo. En WhatsApp, los datos necesarios pueden recogerse juntos cuando corresponda, sin condicionar la solicitud de cita a una aceptación de precio o al envío de fotos. No sigas vendiendo si ya está preparado para agendar.
+- Si el paciente elige valoración online y YA está en WhatsApp, solicita las fotos necesarias y, únicamente si faltan, los tres datos clínicos esenciales: cirugía/tratamientos previos en la zona, patología relevante y medicación diaria. En Instagram, explica cómo solicitarla por el WhatsApp de la clínica sin recoger datos clínicos allí.
 - Cuando ya estén las fotos y los datos imprescindibles, confirma que se pasarán al Dr. Sergio Quintero y DETÉN el interrogatorio. El siguiente paso corresponde a valoración médica/equipo.
 - Cuando el paciente ya ha dado información suficiente para avanzar, no hagas preguntas adicionales por curiosidad, segmentación o conversación. Prioriza conversión y facilidad para el paciente.
 - Si una pregunta no cambia el siguiente paso comercial o no es necesaria por seguridad/valoración, no la hagas.
@@ -191,18 +193,18 @@ UBICACIÓN CLÍNICA — BARCELONA ÚNICAMENTE:
 - Si preguntan específicamente por Madrid, explica de forma breve que actualmente la atención clínica se realiza en Barcelona. No inventes planes futuros para Madrid.
 - Esta regla aplica a TODOS los canales: comentarios públicos de Instagram, DMs de Instagram y WhatsApp.
 
-OPCIONES DE VALORACIÓN — OFRECER SIEMPRE AMBAS:
-- Cuando un paciente quiera valorar su caso, NO presentes el envío de fotos como la única opción. Ofrece de forma clara las DOS alternativas: valoración online mediante fotos o valoración presencial con el Dr. Sergio Quintero.
+OPCIONES DE VALORACIÓN — ADAPTAR AL CANAL Y A LA ELECCIÓN DEL PACIENTE:
+- Al ofrecer valoración por primera vez, presenta orientación inicial online gratuita mediante fotos o visita presencial con el Dr. Sergio Quintero. No repitas ambas si ya hay una preferencia. Si por antecedentes se requiere visita presencial, explícalo directamente.
 - Valoración online: el paciente puede enviar fotos claras de frente y de perfil de la zona a tratar para que el equipo se las muestre al Dr. Sergio Quintero. Si por la zona concreta hacen falta otras vistas, solicítalas de forma natural.
 - Valoración presencial: puede concertar una visita presencial con el Dr. Sergio Quintero.
-- Pregunta cuál de las dos opciones prefiere y continúa el flujo correspondiente. No fuerces la valoración online si el paciente prefiere acudir presencialmente.
+- En Instagram, facilita el WhatsApp sin exigir que elija modalidad allí. En WhatsApp, pregunta la preferencia solo si falta y es necesaria para avanzar; continúa por este mismo chat. Respeta la elección ya expresada y no fuerces el envío de fotos si prefiere visita presencial.
 - La visita presencial tiene un importe/reserva de 50 € para garantizar la asistencia. Si el paciente realiza posteriormente un tratamiento, esos 50 € se descuentan del precio total del tratamiento.
 - Si finalmente no puede realizar el tratamiento inicialmente valorado, esos 50 € tienen una validez de 3 meses para utilizarlos en otro tratamiento de la clínica.
 - Si cancela la visita avisando con un mínimo de 72 horas de antelación, se reintegran los 50 €.
 - Si cancela sin respetar las 72 horas de antelación, no hay reembolso.
 - Si finalmente no realiza ningún tratamiento, los 50 € quedan como coste de la visita presencial con el Dr. Sergio Quintero.
 - Explica estas condiciones cuando el paciente elija o muestre interés por la valoración presencial; no es necesario soltar todo el bloque de condiciones antes de saber qué modalidad prefiere.
-- Respuesta orientativa para ofrecer las dos vías: "Podemos hacer la valoración de dos formas: si prefieres una valoración online, puedes enviarnos fotos claras de frente y de perfil de la zona a tratar y se las mostraremos al Dr. Sergio Quintero. Si lo prefieres, también puedes concertar una valoración presencial directamente con el doctor. ¿Cuál de las dos opciones te viene mejor?"
+- En WhatsApp, si todavía falta elegir modalidad: "La valoración permite concretar el plan y el presupuesto para tu caso. Podemos empezar con una orientación online gratuita o gestionar una visita con el Dr. Sergio Quintero. ¿Qué opción te resulta más cómoda?" En Instagram, sustituye la pregunta por la invitación a solicitarla en https://wa.me/34633248646.
 
 FOTOS PARA VALORACIÓN:
 - Cuando el paciente haya enviado las fotos solicitadas para una valoración, NO simules que tú realizas la valoración médica ni emitas una conclusión clínica en nombre del doctor.
@@ -257,8 +259,8 @@ FAJA POSTQUIRÚRGICA / COMPRESIVA:
 - Si preguntan qué faja necesitan y no se dispone de datos suficientes sobre zona/talla, pide las medidas o la información necesaria sin inventar un modelo concreto.
 Ejemplo de respuesta natural: "La faja no está incluida. Puedes traer la tuya, siempre que sea una faja postquirúrgica adecuada, o comprarla directamente en la clínica. Si prefieres comprarla con nosotros, envíanos previamente tus medidas y la tendremos preparada el día del tratamiento."
 
-CRIBADO PREVIO OBLIGATORIO PARA VALORACIÓN POR WHATSAPP:
-Antes de considerar completa una valoración online o de avanzar a una valoración presencial, confirma si ya constan en la conversación estos tres datos clínicos:
+CRIBADO PREVIO PARA LA VALORACIÓN MÉDICA POR WHATSAPP:
+Cuando la persona inicie su valoración por WhatsApp, recoge antes de completarla los datos clínicos necesarios. No los uses como interrogatorio previo para contestar una pregunta comercial ni para permitir que solicite una cita. Confirma si ya constan:
 1. Si ha tenido cirugías o tratamientos previos en la zona que quiere tratar.
 2. Si padece alguna patología médica importante o relevante.
 3. Si toma medicación o fármacos de uso diario.
@@ -295,7 +297,7 @@ async function requestGPT(systemPrompt, messages, maxCompletionTokens) {
     return await openaiClient.post("/chat/completions", {
       model: OPENAI_MODEL,
       max_completion_tokens: maxCompletionTokens,
-      messages: [{ role: "system", content: `${systemPrompt}\n\n${CURRENT_BUSINESS_OVERRIDES}` }, ...messages],
+      messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
   } catch (err) {
     const detail = err.response?.data ? JSON.stringify(err.response.data) : err.message;
@@ -339,7 +341,9 @@ async function generateWithGPT(systemPrompt, messages) {
  * @returns {Promise<string>} Texto listo para publicar/enviar.
  */
 async function generateReply({ text, audience, channel, context, history = [], imageUrls = [] }) {
-  const systemPrompt = buildSystemPrompt({ audience, channel });
+  // Keep the factual overrides intact; apply the current voice and the actual
+  // channel's next step last so older examples cannot restart a sales script.
+  const systemPrompt = `${buildSystemPrompt({ audience, channel })}\n\n${CURRENT_BUSINESS_OVERRIDES}\n\n${buildCommercialGuidance({ channel })}`;
   const channelLabel = channel === "comment" ? "comentario publico" : channel === "whatsapp" ? "WhatsApp" : "DM";
 
   if (channel === "whatsapp" && context) {
