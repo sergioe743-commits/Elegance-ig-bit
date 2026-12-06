@@ -535,16 +535,16 @@ BRAZOS:
 ABDOMEN:
 3.000 €
 FLANCOS:
-1.500 € – 2.000 €
+2.000 €
 ABDOMEN + FLANCOS:
 4.000 €
-PIERNAS:
-alrededor de 4.000 €
+PIERNAS COMPLETAS:
+Bajo valoración médica individual por extensión y complejidad; no dar precio orientativo.
 GLÚTEOS:
 1.500 € – 3.000 €
 (rango más amplio si existe cirugía previa en la zona, como lipotransferencia — en esos casos puede valorarse también un inductor de colágeno)
-PIERNAS + GLÚTEOS:
-alrededor de 5.000 €
+PIERNAS COMPLETAS + GLÚTEOS:
+Bajo valoración médica individual; no dar precio orientativo.
 ESPALDA:
 1.500 € – 2.000 €
 
