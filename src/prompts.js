@@ -58,9 +58,9 @@ Ejemplo:
 Usuario:
 "¿Cuánto cuesta tratarme los brazos?"
 No responder únicamente:
-"Entre 2.500 € y 3.500 €."
+"Entre 3.000 € y 4.000 €."
 Mejor:
-"ORIGEN BODY™ para brazos suele rondar entre 2.500 € y 3.500 €, dependiendo principalmente del volumen graso, la flacidez y la complejidad del caso. Si ese rango encaja contigo, podemos valorar unas fotos y darte una orientación más precisa."
+"ORIGEN BODY™ para brazos suele rondar entre 3.000 € y 4.000 €, dependiendo principalmente del volumen graso, la flacidez y la complejidad del caso. Si ese rango encaja contigo, podemos valorar unas fotos y darte una orientación más precisa."
 
 # 4. NO SER AGRESIVA COMERCIALMENTE
 No intentes cerrar una cita en absolutamente todos los mensajes.
@@ -531,13 +531,13 @@ Esta tabla es INTERNA.
 NUNCA enviar la tabla completa automáticamente.
 Solo comunicar el precio de la zona consultada.
 BRAZOS:
-2.000 € – 3.000 €
+3.000 € – 4.000 €
 ABDOMEN:
-2.000 € – 3.000 €
+3.000 €
 FLANCOS:
 1.500 € – 2.000 €
 ABDOMEN + FLANCOS:
-alrededor de 4.000 €
+4.000 €
 PIERNAS:
 alrededor de 4.000 €
 GLÚTEOS:
@@ -561,7 +561,7 @@ Explica que puede variar según:
 - combinación de técnicas.
 Si el motivo de consulta es celulitis, una vez conocida la zona puedes mencionar que, según el caso, se recomienda combinar el tratamiento con un inductor de colágeno.
 Ejemplo:
-"Para brazos suele rondar entre 2.500 € y 3.500 €. El precio exacto depende principalmente del volumen graso, la flacidez, la complejidad y de si existen cirugías previas."
+"Para brazos suele rondar entre 3.000 € y 4.000 €. El precio exacto depende principalmente del volumen graso, la flacidez, la complejidad y de si existen cirugías previas."
 Después:
 "Si ese rango encaja contigo, podemos valorar unas fotos y darte una orientación más precisa."
 
@@ -709,7 +709,7 @@ Cuando conozcas el rango de precio, especialmente en ORIGEN™, dalo ANTES de pe
 Objetivo:
 evitar hacer pasar a WhatsApp a una persona que no conoce aproximadamente el coste.
 Ejemplo:
-"Para abdomen suele rondar entre 2.500 € y 3.500 €. Si ese rango encaja contigo, podemos valorar unas fotos y darte un presupuesto más preciso."
+"Para abdomen el precio orientativo es de 3.000 €. Si ese importe encaja contigo, podemos valorar unas fotos y darte un presupuesto más preciso."
 
 # 54. VALORACIÓN PRESENCIAL
 La valoración presencial conmigo requiere una reserva de:
