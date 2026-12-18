@@ -20,6 +20,7 @@
 // eventos ya procesados.
 
 const { getRecentMedia, getMediaComments } = require("./instagram");
+const { ownAuthor, complaint } = require("./commentGuard");
 const SWEEP_INTERVAL_MS =
   (Number(process.env.COMMENT_SWEEP_MINUTES) || 5) * 60 * 1000;
 const LOOKBACK_MS =
@@ -81,11 +82,11 @@ function startCommentSweep(processComment) {
     for (const comment of comments) {
       const commentTime = new Date(comment.timestamp).getTime();
       if (Number.isFinite(commentTime) && commentTime < cutoff) continue;
-      if (comment.from?.id === igAccountId) continue;
+      if (ownAuthor(comment.from, igAccountId)) continue;
 
     const hilo = hiloDe.get(comment.id) || comment;
             const yaRespondido = (hilo.replies?.data || []).length > 0;
-            if (yaRespondido) continue;
+            if (yaRespondido && !complaint(comment.text)) continue;
 
     revisados++;
       try {
@@ -95,6 +96,7 @@ function startCommentSweep(processComment) {
           fromId: comment.from?.id,
           fromUsername: comment.from?.username,
           mediaId: item.id,
+          parentId: hiloDe.has(comment.id) ? hilo.id : undefined,
       });
         if (respondio) respondidos++;
       } catch (err) {
@@ -112,15 +114,12 @@ function startCommentSweep(processComment) {
       );
   }
   }
-  setTimeout(() => {
-    sweepOnce().catch((err) =>
-      console.error("[sweep] Error inesperado:", describeError(err))
-                      );
-    setInterval(() => {
-      sweepOnce().catch((err) =>
-        console.error("[sweep] Error inesperado:", describeError(err))
-                        );
-                      }, SWEEP_INTERVAL_MS).unref();
-  }, FIRST_RUN_DELAY_MS).unref();
+  // Schedule the next sweep only once the current one finishes.
+  async function runAndSchedule() {
+    try { await sweepOnce(); }
+    catch (err) { console.error("[sweep] Error inesperado:", describeError(err)); }
+    finally { setTimeout(runAndSchedule, SWEEP_INTERVAL_MS).unref(); }
+  }
+  setTimeout(runAndSchedule, FIRST_RUN_DELAY_MS).unref();
 }
 module.exports = { startCommentSweep };

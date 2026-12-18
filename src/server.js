@@ -13,6 +13,7 @@ const {
   replyToComment,
   sendPrivateReplyToComment,
   getMediaCaption,
+  getCommentThreadSnapshot,
   getUserProfile,
 } = require("./instagram");
 const {
@@ -27,7 +28,8 @@ const {
 const { startCommentSweep } = require("./commentSweep");
 const { startDmSweep } = require("./dmSweep");
 const { EXCLUDED_USERNAMES } = require("./excludedAccounts");
-const { insertEvent, getRecentEvents } = require("./db");
+const { insertEvent, getRecentEvents, hasCommentClaim, hasCommentHold, claimComment } = require("./db");
+const { normalize, ownAuthor, complaint, requestsPrivateReply, scopeKey, findEligibleRoot } = require("./commentGuard");
 const { parseWhatsAppWebhookBody } = require("./whatsappEvents");
 const { saveFormContext } = require("./metaFormContext");
 const {
@@ -370,29 +372,57 @@ async function handleMessagingEvent(event) {
   });
 }
 
-async function processComment({ commentId, text, fromId, fromUsername, mediaId }) {
-  if (!commentId || !text) return false;
-  // Never respond to complaints or requests to stop, even if they mention treatment keywords.
-  if (/deja (ya )?de (contestar|responder)|no (me |nos )?(contestes|respondas)|bloquear|notificaciones|parec[eé]is bots|sois bots|cada d[ií]a|qu[eé] pesado|spam|privacidad|confidencialidad|etiquet|perfil de (la |el |una |un )?paciente/i.test(text)) {
-    markProcessed(commentId);
-    console.log(`[comment] Silenciado por queja/privacidad: ${commentId}`);
+async function processComment({ commentId, text, fromId, fromUsername, mediaId, parentId }) {
+  if (!commentId || !text || !mediaId) return false;
+  const claimedFrom = { id: fromId, username: fromUsername };
+  if (ownAuthor(claimedFrom)) return false;
+  let username = normalize(fromUsername || (fromId ? await getCachedUsername(fromId) : null));
+  if (ownAuthor({ id: fromId, username })) return false;
+  if (username && EXCLUDED_USERNAMES_SET.has(username)) return false;
+  const initialScope = scopeKey(mediaId, username);
+  // Complaints must never trigger public or private sales replies, including
+  // replies within existing threads. Record a durable hold for this author.
+  if (complaint(text)) {
+    if (initialScope && claimComment(commentId, initialScope, { allowExistingScope: true })) {
+      markProcessed(commentId);
+      console.log(`[comment] Queja derivada a revisión humana: ${commentId}`);
+      await notifyEscalation({ channel: "comment", commentId, text });
+    }
     return false;
   }
-  if (fromId && process.env.IG_ACCOUNT_ID && fromId === process.env.IG_ACCOUNT_ID) {
-    return false;
-  }
+  if (parentId || alreadyProcessed(commentId) || hasCommentClaim(commentId, initialScope)) return false;
 
-  const username = fromUsername || (fromId ? await getCachedUsername(fromId) : null);
-  if (username && EXCLUDED_USERNAMES_SET.has(username.toLowerCase())) {
-    console.log(`[comment] Ignorado (cuenta excluida: @${username}, comment=${commentId}).`);
+  // A webhook payload alone is not proof of an unanswered root comment.
+  // Read the live thread for both webhook and sweep; never write if Meta is
+  // unavailable, or we can't establish authorship and absence of replies.
+  let root;
+  try {
+    root = findEligibleRoot(await getCommentThreadSnapshot(mediaId), commentId);
+  } catch (err) {
+    console.warn(`[comment] No se pudo verificar el hilo ${commentId}; no se responde:`, err.message);
     return false;
   }
-  if (alreadyProcessed(commentId)) return false;
+  if (!root) return false;
+  username = normalize(root.from.username);
+  if (!username || ownAuthor(root.from) || EXCLUDED_USERNAMES_SET.has(username)) return false;
+  if (typeof root.text !== "string" || !root.text.trim()) return false;
+  text = root.text;
+  const scope = scopeKey(mediaId, username);
+  if (complaint(text)) {
+    if (claimComment(commentId, scope, { allowExistingScope: true })) {
+      markProcessed(commentId);
+      await notifyEscalation({ channel: "comment", commentId, text });
+    }
+    return false;
+  }
+  // Atomic SQLite claim before any write, even if the previous attempt's
+  // network outcome was ambiguous. One automated response per author/post.
+  if (!claimComment(commentId, scope)) return false;
   markProcessed(commentId);
-
-  const conversationKey = `comment:${mediaId || "sin-media"}:${fromId || commentId}`;
+  const conversationKey = `comment:${mediaId}:${username}`;
   if (needsHumanReview(text)) {
     console.log(`[comment] Escalado a revision humana (comment=${commentId}).`);
+    if (hasCommentHold(scope)) return false;
     await replyToComment(commentId, ESCALATION_HOLDING_MESSAGE_COMMENT);
     appendTurn(conversationKey, text, ESCALATION_HOLDING_MESSAGE_COMMENT);
     notifyEscalation({ channel: "comment", commentId, text });
@@ -406,10 +436,13 @@ async function processComment({ commentId, text, fromId, fromUsername, mediaId }
   const commercialIntent = /(?:informaci[oó]n|\binfo\b|precios?|cu[aá]nto|cuesta|coste|how much|price|presupuesto|cita|valoraci[oó]n|me interesa|me puedes informar|puedes informarme|quiero saber|quisiera saber|qu[eé] tratamiento|q tratamiento|d[oó]nde est[aá]n|cu[aá]nto duran|masterclass|workshop|formaci[oó]n|curso|(?:^|\s)(?:papada|abdomen|piernas?|brazos?|cuello|celulitis)(?:$|[\s?.!]))/i.test(text);
   const praiseOnly = /^(?:[\s\p{Extended_Pictographic}\uFE0F\u200D]+|(?:bravo|genial|incre[ií]ble|excelente|felicidades|enhorabuena|espectacular|brutal|muy bien|buen trabajo|me encanta|great|amazing|👏|❤️|🔥)[!?.\s\p{Extended_Pictographic}\uFE0F\u200D]*)$/iu.test(text.trim());
   const captionContext = context ? "Descripción de la publicación: " + context.slice(0, 1800) : "No se dispone de descripción verificable de esta publicación.";
+  const privateRequested = !praiseOnly && requestsPrivateReply(text);
   const publicInstruction = praiseOnly
     ? "Es un aplauso o elogio. Da las gracias de forma breve y natural, sin vender ni ofrecer un DM."
-    : commercialIntent
-      ? "Responde públicamente a la pregunta concreta con naturalidad y brevedad. Si ayuda a avanzar, explica qué podrá aclarar en una valoración e invita a escribir por privado; no afirmes que ya se ha enviado un DM."
+    : (commercialIntent || privateRequested)
+      ? privateRequested
+        ? "Responde brevemente a la solicitud expresa de información privada, sin afirmar que ya se ha enviado el mensaje."
+        : "Responde públicamente a la pregunta concreta en una frase natural. No insistas en escribir por privado ni alegues privacidad como motivo para no publicar tarifas. No afirmes que se enviará un DM automáticamente."
       : "Responde con criterio al comentario concreto, especialmente si es una crítica: explicación respetuosa y técnica, sin discutir, descalificar ni inventar datos. No ofrezcas un mensaje privado si no lo solicitan.";
   try {
     const publicReply = await generateReply({
@@ -420,10 +453,18 @@ async function processComment({ commentId, text, fromId, fromUsername, mediaId }
       context: captionContext,
     });
     if (!publicReply || !publicReply.trim()) return false;
+    // The model may take several seconds; check again in case a human
+    // answered or the thread changed while the response was generated.
+    const latestRoot = findEligibleRoot(await getCommentThreadSnapshot(mediaId), commentId);
+    if (!latestRoot || latestRoot.text !== text || complaint(latestRoot.text) || hasCommentHold(scope)) return false;
+    if (/por (?:motivos de )?privacidad|por confidencialidad/i.test(publicReply)) {
+      console.log(`[comment] Respuesta genérica descartada: ${commentId}`);
+      return false;
+    }
     await replyToComment(commentId, publicReply.trim().slice(0, 900));
     appendTurn(conversationKey, text, publicReply.trim());
     console.log(`[comment] Respuesta publica contextual enviada (comment=${commentId}).`);
-    if (commercialIntent && !praiseOnly) {
+    if (privateRequested) {
       try {
         const privateText = await generateReply({
           text: "Esta persona solicitó información en un comentario: " + text + ". Responde a la consulta concreta con tono cercano y convincente. Utiliza el contexto de la publicación para identificar el tratamiento; explica un beneficio relevante de la valoración y ofrece el precio orientativo SOLO cuando zona y tarifario estén identificados con certeza. Propón un único siguiente paso: clínica para pacientes, academia solo si pide formación, siguiendo las instrucciones vigentes. No introduzcas ORIGEN si la consulta trata de otro servicio. No inventes tratamiento, precio ni disponibilidad.",
@@ -431,6 +472,7 @@ async function processComment({ commentId, text, fromId, fromUsername, mediaId }
           channel: "dm",
           context: captionContext,
         });
+        if (hasCommentHold(scope) || !privateText || !privateText.trim()) return true;
         await sendPrivateReplyToComment(commentId, privateText);
         console.log(`[comment] Respuesta privada comercial enviada (comment=${commentId}).`);
       } catch (privateErr) {
@@ -451,13 +493,9 @@ async function handleCommentEvent(value) {
   const fromId = value.from?.id;
   const fromUsername = value.from?.username;
   const mediaId = value.media?.id;
-  // Only process top-level comments; never respond inside an existing reply thread.
-  if (value.parent_id || value.parentId) {
-    console.log(`[comment] Ignorada respuesta anidada: ${commentId}`);
-    return;
-  }
+  // Nested replies can flag complaints for the team, but never receive an automated reply.
   if (!commentId || !text) return;
-  await processComment({ commentId, text, fromId, fromUsername, mediaId });
+  await processComment({ commentId, text, fromId, fromUsername, mediaId, parentId: value.parent_id || value.parentId });
 }
 
 async function notifyEscalation(details) {

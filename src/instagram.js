@@ -122,6 +122,28 @@ access_token: getAccessToken(),
 return data.data || [];
 }
 /**
+ * Fetch a fresh authoritative snapshot before any comment reply. The nested
+ * replies are necessary to distinguish a new thread from an ongoing one.
+ * Fail closed on partial snapshots, errors, or pagination loops.
+ */
+async function getCommentThreadSnapshot(mediaId) {
+  const comments = [];
+  let url = `${GRAPH_BASE}/${mediaId}/comments`;
+  let params = { fields: "id,text,timestamp,from,replies{id,from,timestamp}", limit: 50, access_token: getAccessToken() };
+  const seen = new Set();
+  for (let page = 0; url && page < 10; page++) {
+    if (seen.has(url)) throw new Error("Repeated comment pagination URL");
+    seen.add(url);
+    const { data } = await axios.get(url, { params, timeout: 15000 });
+    if (!Array.isArray(data.data)) throw new Error("Invalid comment snapshot");
+    comments.push(...data.data);
+    url = data.paging?.next || null;
+    params = undefined;
+  }
+  if (url) throw new Error("Comment snapshot incomplete; manual review required");
+  return comments;
+}
+/**
 * Lista las conversaciones recientes del inbox de Instagram, incluyendo las
 * que estan en "Solicitudes de mensajes" (Message Requests) activas dentro
 * de los ultimos 30 dias -- segun la documentacion de Meta para este
@@ -224,6 +246,7 @@ sendPrivateReplyToComment,
 getMediaCaption,
 getRecentMedia,
 getMediaComments,
+getCommentThreadSnapshot,
 getRecentConversations,
 getLastMessage,
 getUserProfile,

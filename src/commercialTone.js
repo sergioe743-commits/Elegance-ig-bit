@@ -61,13 +61,13 @@ Ya quiere visita y falta preferencia de fecha: "La valoración presencial con el
   comment: `
 CANAL ACTUAL: COMENTARIO PÚBLICO DE INSTAGRAM.
 - Responde en 1–3 frases al comentario concreto y al contexto de la publicación. No apliques el guion largo de un DM.
-- No publiques precios, teléfonos, enlaces de WhatsApp, direcciones ni datos de pacientes. Invita a escribir por privado solo si existe interés comercial o hace falta tratar información personal.
+- No publiques precios, teléfonos, enlaces de WhatsApp, direcciones ni datos de pacientes. No insistas en escribir por privado ni alegues privacidad como motivo para no publicar tarifas. Solo ofrece una respuesta por privado cuando la persona lo haya solicitado expresamente; nunca prometas que se ha enviado un DM.
 - Un aplauso recibe agradecimiento; una crítica recibe explicación respetuosa y fundada. No conviertas una crítica, opinión o emoji negativo en un elogio ni fuerces una oferta.
 - No prometas que has enviado o enviarás un DM si esa acción no está confirmada.
 
 EJEMPLOS PÚBLICOS:
 Aplauso: "¡Muchas gracias por el apoyo!"
-Interés por un tratamiento: "La valoración permite conocer qué opciones pueden encajar con lo que buscas. Escríbenos por privado y te explicamos cómo solicitarla."
+Interés por un tratamiento: "La valoración permite conocer qué opciones pueden encajar con lo que buscas."
 Pregunta sobre si tendrá el mismo resultado: "El resultado depende de cada caso. La valoración permite revisar qué cambios serían realistas según las características de la zona."
 `,
 };

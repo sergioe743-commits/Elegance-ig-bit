@@ -106,4 +106,40 @@ function countEvents() {
   return db.prepare("SELECT COUNT(*) AS n FROM events").get().n;
 }
 
-module.exports = { insertEvent, getRecentEvents, countEvents, db };
+// A comment claim is durable and never expires with DM deduplication.
+// Reserve it before doing any external write, so concurrent webhook/sweep
+// calls and restart/replay cannot send two public or private responses.
+db.exec(`
+CREATE TABLE IF NOT EXISTS instagram_comment_claims (
+  comment_id TEXT PRIMARY KEY,
+  scope_key TEXT NOT NULL,
+  manual_hold INTEGER NOT NULL DEFAULT 0,
+  claimed_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ig_comment_scope ON instagram_comment_claims(scope_key);
+`);
+const findCommentClaim = db.prepare("SELECT 1 FROM instagram_comment_claims WHERE comment_id = ?");
+const findScopeClaim = db.prepare("SELECT 1 FROM instagram_comment_claims WHERE scope_key = ?");
+const findManualHold = db.prepare("SELECT 1 FROM instagram_comment_claims WHERE scope_key = ? AND manual_hold = 1");
+const upgradeManualHold = db.prepare("UPDATE instagram_comment_claims SET manual_hold = 1 WHERE comment_id = ? AND manual_hold = 0");
+const reserveComment = db.prepare(`
+INSERT OR IGNORE INTO instagram_comment_claims (comment_id, scope_key, manual_hold, claimed_at)
+SELECT @commentId, @scope, @allowExistingScope, @now
+WHERE @allowExistingScope = 1 OR NOT EXISTS (
+  SELECT 1 FROM instagram_comment_claims WHERE scope_key = @scope
+)
+`);
+function hasCommentClaim(commentId, scope) {
+  return Boolean(findCommentClaim.get(String(commentId)) || (scope && findScopeClaim.get(scope)));
+}
+function claimComment(commentId, scope, { allowExistingScope = false } = {}) {
+  if (!commentId || !scope) return false;
+  const inserted = reserveComment.run({
+    commentId: String(commentId), scope, now: new Date().toISOString(),
+    allowExistingScope: allowExistingScope ? 1 : 0,
+  }).changes === 1;
+  if (inserted) return true;
+  return allowExistingScope && upgradeManualHold.run(String(commentId)).changes === 1;
+}
+function hasCommentHold(scope) { return Boolean(scope && findManualHold.get(scope)); }
+module.exports = { insertEvent, getRecentEvents, countEvents, db, hasCommentClaim, hasCommentHold, claimComment };
